@@ -1,0 +1,827 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nhận diện chữ số viết tay bằng CNN — Báo cáo đồ án</title>
+<style>
+:root {
+  --bg: #fbfaf7;
+  --surface: #ffffff;
+  --fg: #1a1815;
+  --muted: #6b6660;
+  --border: #d9d4c9;
+  --accent: #b5341e;
+  --font-display: 'Iowan Old Style', 'Charter', 'Hoefler Text', 'Georgia', serif;
+  --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'IBM Plex Mono', 'SF Mono', ui-monospace, Menlo, monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  width: 100%; height: 100%; overflow: hidden;
+  background: #14110d;
+  color: var(--fg);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+.viewport { position: fixed; inset: 0; overflow: hidden; }
+.stage {
+  position: absolute;
+  width: 1920px; height: 1080px;
+  top: 0; left: 0;
+  transform-origin: 0 0;
+  background: var(--bg);
+  box-shadow: 0 30px 80px rgba(0,0,0,.4);
+  will-change: transform;
+}
+.slide {
+  position: absolute; inset: 0;
+  display: none;
+  padding: 96px 128px;
+  flex-direction: column;
+}
+.slide.active { display: flex; }
+.slide-num {
+  position: absolute; top: 56px; right: 96px;
+  font-family: var(--font-mono); font-size: 18px;
+  color: var(--muted); letter-spacing: 0.16em;
+}
+.slide-foot {
+  position: absolute; bottom: 56px; left: 128px; right: 128px;
+  font-family: var(--font-mono); font-size: 13px;
+  color: var(--muted); letter-spacing: 0.14em;
+  display: flex; justify-content: space-between;
+  border-top: 1px solid var(--border); padding-top: 18px;
+  text-transform: uppercase;
+}
+.kicker {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  letter-spacing: 0.24em;
+  color: var(--accent);
+  text-transform: uppercase;
+  margin-bottom: 32px;
+}
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  letter-spacing: 0.22em;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-bottom: 18px;
+}
+h1.display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 124px;
+  line-height: 0.96;
+  letter-spacing: -0.025em;
+  color: var(--fg);
+  text-wrap: balance;
+}
+h1.display em { font-style: italic; color: var(--accent); }
+h2.title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 84px;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--fg);
+  margin-bottom: 36px;
+  text-wrap: balance;
+}
+h2.title em { font-style: italic; color: var(--accent); }
+h3.sub {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 52px;
+  line-height: 1.04;
+  letter-spacing: -0.015em;
+  margin-bottom: 28px;
+  text-wrap: balance;
+}
+.lede {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-style: italic;
+  font-size: 38px;
+  line-height: 1.32;
+  color: var(--muted);
+  max-width: 1200px;
+  text-wrap: pretty;
+}
+.body {
+  font-size: 24px;
+  line-height: 1.55;
+  color: var(--fg);
+  max-width: 1100px;
+  text-wrap: pretty;
+}
+.body p + p { margin-top: 18px; }
+.body strong { color: var(--accent); font-weight: 600; }
+.muted { color: var(--muted); }
+.mono { font-family: var(--font-mono); }
+.rule { height: 1px; background: var(--border); margin: 24px 0; }
+.rule.thick { height: 2px; background: var(--fg); }
+.cols-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; }
+.cols-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 48px; }
+.cols-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 36px; }
+.col h4 {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  letter-spacing: 0.2em;
+  color: var(--accent);
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+.col p { font-size: 21px; line-height: 1.5; color: var(--fg); }
+.col p + p { margin-top: 12px; }
+ul.list {
+  list-style: none;
+  font-size: 24px;
+  line-height: 1.5;
+}
+ul.list li {
+  padding-left: 36px;
+  position: relative;
+  margin-bottom: 14px;
+  text-wrap: pretty;
+}
+ul.list li::before {
+  content: "—";
+  position: absolute; left: 0;
+  font-family: var(--font-mono);
+  color: var(--accent);
+}
+ul.list li strong { color: var(--fg); font-weight: 600; }
+table.data {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 21px;
+  font-variant-numeric: tabular-nums;
+}
+table.data thead th {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-align: left;
+  padding: 16px 18px;
+  border-bottom: 2px solid var(--fg);
+}
+table.data thead th.num { text-align: right; }
+table.data tbody td {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+  line-height: 1.45;
+}
+table.data tbody td.num { text-align: right; font-family: var(--font-mono); }
+table.data tbody td.label { font-family: var(--font-mono); font-size: 17px; color: var(--accent); letter-spacing: 0.06em; }
+table.data tbody tr:last-child td { border-bottom: none; }
+.formula {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 44px;
+  line-height: 1.4;
+  color: var(--fg);
+  padding: 32px 40px;
+  border-left: 3px solid var(--accent);
+  background: var(--surface);
+  margin: 24px 0;
+}
+.formula .small { font-size: 26px; color: var(--muted); font-style: normal; font-family: var(--font-mono); margin-top: 8px; display: block; }
+.note {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  color: var(--muted);
+  letter-spacing: 0.06em;
+  margin-top: 18px;
+}
+.section-meta {
+  display: flex; gap: 56px;
+  margin-top: 48px;
+  padding-top: 28px;
+  border-top: 1px solid var(--border);
+}
+.section-meta .meta-item h5 {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.22em;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.section-meta .meta-item p {
+  font-family: var(--font-display);
+  font-size: 26px;
+  line-height: 1.2;
+}
+/* --- Cover slide special --- */
+.cover {
+  background:
+    linear-gradient(180deg, transparent 0%, transparent 70%, rgba(20,17,13,0.04) 100%),
+    var(--bg);
+  padding: 120px 128px 96px;
+  justify-content: space-between;
+}
+.cover .top { display: flex; justify-content: space-between; align-items: flex-start; }
+.cover .institution { font-family: var(--font-mono); font-size: 18px; letter-spacing: 0.18em; color: var(--muted); text-transform: uppercase; line-height: 1.6; }
+.cover .institution strong { display: block; color: var(--fg); font-size: 22px; letter-spacing: 0.22em; margin-bottom: 6px; }
+.cover .badge {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 0.2em;
+  color: var(--accent);
+  text-transform: uppercase;
+  border: 1.5px solid var(--accent);
+  padding: 10px 18px;
+}
+.cover h1 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 168px;
+  line-height: 0.92;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.cover h1 em { font-style: italic; color: var(--accent); }
+.cover .sub { font-family: var(--font-display); font-style: italic; font-size: 42px; color: var(--muted); margin-top: 32px; max-width: 1300px; line-height: 1.3; }
+.cover .meta {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 32px; padding-top: 36px;
+  border-top: 2px solid var(--fg);
+}
+.cover .meta h6 { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.22em; color: var(--muted); text-transform: uppercase; margin-bottom: 8px; }
+.cover .meta p { font-family: var(--font-display); font-size: 24px; line-height: 1.3; }
+.cover .meta p .mssv { color: var(--muted); font-family: var(--font-mono); font-size: 18px; letter-spacing: 0.06em; }
+/* --- Section divider --- */
+.divider {
+  background: var(--fg); color: var(--bg);
+  justify-content: center; align-items: flex-start;
+  padding: 96px 128px;
+}
+.divider .kicker { color: var(--accent); }
+.divider h2 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 168px;
+  line-height: 0.92;
+  letter-spacing: -0.03em;
+  color: var(--bg);
+  text-wrap: balance;
+}
+.divider h2 em { font-style: italic; color: var(--accent); }
+.divider .lede { color: rgba(251,250,247,0.72); margin-top: 32px; }
+.divider .slide-foot { color: rgba(251,250,247,0.5); border-top-color: rgba(251,250,247,0.18); }
+.divider .slide-num { color: rgba(251,250,247,0.5); }
+/* --- Stat block --- */
+.stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; border-top: 2px solid var(--fg); border-bottom: 2px solid var(--fg); }
+.stat { padding: 36px 28px; border-right: 1px solid var(--border); }
+.stat:last-child { border-right: none; }
+.stat .num { font-family: var(--font-display); font-size: 88px; line-height: 1; color: var(--accent); letter-spacing: -0.02em; }
+.stat .label { font-family: var(--font-mono); font-size: 14px; letter-spacing: 0.16em; color: var(--muted); text-transform: uppercase; margin-top: 14px; }
+.stat .desc { font-size: 18px; line-height: 1.45; color: var(--fg); margin-top: 10px; }
+/* --- Quote --- */
+.pullquote {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 64px;
+  line-height: 1.18;
+  letter-spacing: -0.01em;
+  color: var(--fg);
+  max-width: 1500px;
+  text-wrap: balance;
+}
+.pullquote::before { content: "\201C"; color: var(--accent); }
+.pullquote::after { content: "\201D"; color: var(--accent); }
+.attribution { font-family: var(--font-mono); font-size: 16px; letter-spacing: 0.18em; color: var(--muted); text-transform: uppercase; margin-top: 32px; }
+/* --- Two-col definition --- */
+.def-row { display: grid; grid-template-columns: 320px 1fr; gap: 36px; padding: 22px 0; border-bottom: 1px solid var(--border); }
+.def-row:last-child { border-bottom: none; }
+.def-row dt { font-family: var(--font-mono); font-size: 16px; letter-spacing: 0.14em; color: var(--accent); text-transform: uppercase; padding-top: 6px; }
+.def-row dd { font-size: 22px; line-height: 1.5; color: var(--fg); text-wrap: pretty; }
+
+/* --- Navigation chrome --- */
+.nav {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+  display: flex; gap: 12px; align-items: center;
+  background: rgba(20,17,13,0.7);
+  backdrop-filter: blur(12px);
+  padding: 10px 18px; border-radius: 999px;
+  font-family: var(--font-mono); color: var(--bg);
+  font-size: 13px; letter-spacing: 0.14em;
+  z-index: 50;
+}
+.nav button {
+  background: transparent; border: 1px solid rgba(251,250,247,0.3);
+  color: var(--bg); cursor: pointer;
+  padding: 6px 12px; border-radius: 999px;
+  font-family: inherit; font-size: 12px; letter-spacing: 0.12em;
+  text-transform: uppercase; transition: all 0.15s;
+}
+.nav button:hover { background: rgba(251,250,247,0.12); }
+.nav .counter { padding: 0 10px; }
+@media print {
+  html, body { background: white; overflow: visible; width: auto; height: auto; }
+  .viewport { position: static; overflow: visible; }
+  .stage { position: static; box-shadow: none; transform: none !important; page-break-after: always; }
+  .slide { display: flex !important; page-break-inside: avoid; }
+  .nav { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="viewport">
+  <div class="stage" id="stage">
+<!-- 01 — COVER -->
+<section class="slide cover active" data-screen-label="01 Bìa">
+  <div class="top">
+    <div class="institution">
+      <strong>Học viện Công nghệ Bưu chính Viễn thông</strong>
+      Cơ sở TP. Hồ Chí Minh · Khoa Công nghệ Thông tin<br>
+      Môn học · Chuyên đề Công nghệ Phần mềm
+    </div>
+    <div class="badge">Báo cáo · 2026</div>
+  </div>
+  <div>
+    <div class="kicker">Đồ án · CNN trên bộ MNIST</div>
+    <h1>Nhận diện <em>chữ số</em><br>viết tay bằng<br>Mạng Neural <em>Tích chập</em>.</h1>
+    <p class="sub">Phân tích bài toán theo khung sáu trụ cột — từ tình huống thực tế đến giới hạn của kiến trúc CNN hiện đại.</p>
+  </div>
+  <div class="meta">
+    <div>
+      <h6>Nhóm trưởng</h6>
+      <p>Nguyễn Ngọc Phú<br><span class="mssv">N22DCCN159</span></p>
+    </div>
+    <div>
+      <h6>Thành viên 02</h6>
+      <p>—<br><span class="mssv">MSSV</span></p>
+    </div>
+    <div>
+      <h6>Thành viên 03</h6>
+      <p>—<br><span class="mssv">MSSV</span></p>
+    </div>
+    <div>
+      <h6>Thành viên 04</h6>
+      <p>—<br><span class="mssv">MSSV</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- 02 — TÓM TẮT -->
+<section class="slide" data-screen-label="02 Tóm tắt">
+  <div class="kicker">Tóm tắt</div>
+  <h2 class="title">Một bài toán tưởng đã <em>giải xong</em>, vẫn còn nhiều điều để học.</h2>
+  <p class="lede">Báo cáo phân tích bài toán nhận diện chữ số viết tay bằng CNN trên bộ MNIST theo khung sáu trụ cột — Bản chất, Phân loại, Trực giác, Toán học hóa, Lệch pha và Rào cản — nhằm hiểu lý do tồn tại của thuật toán, không chỉ cách dùng.</p>
+  <div class="stat-grid" style="margin-top: 56px;">
+    <div class="stat"><div class="num">70K</div><div class="label">Mẫu dữ liệu</div><div class="desc">60.000 train + 10.000 test, ảnh grayscale 28×28 đã căn giữa.</div></div>
+    <div class="stat"><div class="num">10</div><div class="label">Lớp đầu ra</div><div class="desc">Phân loại đa lớp các chữ số 0–9 với hàm Softmax.</div></div>
+    <div class="stat"><div class="num">99.1%</div><div class="label">Độ chính xác CNN</div><div class="desc">Trên tập kiểm tra MNIST với kiến trúc 2 conv + 1 FC.</div></div>
+    <div class="stat"><div class="num">421K</div><div class="label">Tham số học</div><div class="desc">Số tham số mô hình; chia sẻ trọng số giữ con số ở mức hợp lý.</div></div>
+  </div>
+  <div class="slide-num">02 / 18</div>
+  <div class="slide-foot"><span>CNN · MNIST</span><span>Báo cáo đồ án · 2026</span></div>
+</section>
+
+<!-- 03 — MỤC LỤC -->
+<section class="slide" data-screen-label="03 Mục lục">
+  <div class="kicker">Mục lục</div>
+  <h2 class="title">Sáu trụ cột — <em>sáu góc nhìn</em>.</h2>
+  <div class="cols-2" style="margin-top: 24px;">
+    <div>
+      <table class="data">
+        <tbody>
+          <tr><td class="label">I</td><td><strong>Bản chất &amp; bối cảnh</strong><br><span class="muted">Bài toán xuất hiện ở đâu, người ta thực sự muốn gì.</span></td></tr>
+          <tr><td class="label">II</td><td><strong>Phân loại &amp; tiến hóa</strong><br><span class="muted">Từ rule-based đến CNN sâu, ViT.</span></td></tr>
+          <tr><td class="label">III</td><td><strong>Trực giác &amp; tư duy</strong><br><span class="muted">Phần hồn của CNN trước khi đụng công thức.</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <table class="data">
+        <tbody>
+          <tr><td class="label">IV</td><td><strong>Toán học hóa &amp; ràng buộc</strong><br><span class="muted">Convolution, ReLU, pooling, softmax, Adam.</span></td></tr>
+          <tr><td class="label">V</td><td><strong>Lệch pha Toán &amp; Thực tế</strong><br><span class="muted">Loss tối thiểu được, Metric mới là cái cần.</span></td></tr>
+          <tr><td class="label">VI</td><td><strong>Rào cản &amp; thách thức</strong><br><span class="muted">Cái đã vá, cái còn lại — và hướng đi tiếp.</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="slide-num">03 / 18</div>
+  <div class="slide-foot"><span>Cấu trúc báo cáo</span><span>Sáu trụ cột phân tích</span></div>
+</section>
+
+<!-- 04 — DIVIDER I -->
+<section class="slide divider" data-screen-label="04 Phần I">
+  <div class="kicker">Trụ cột 01 · Bản chất &amp; Bối cảnh</div>
+  <h2>Bài toán <em>thực sự</em> là gì?</h2>
+  <p class="lede">Trước khi mô hình hóa, ta cần hỏi: con người dùng nó ở đâu, và họ muốn giải quyết điều gì?</p>
+  <div class="slide-num">04 / 18</div>
+  <div class="slide-foot"><span>Phần I · Ontology</span><span>Cái “Tại sao”</span></div>
+</section>
+
+<!-- 05 — Tình huống thực tế -->
+<section class="slide" data-screen-label="05 Bối cảnh">
+  <div class="kicker">Tình huống thực tế · 5 bối cảnh</div>
+  <h2 class="title">Nơi máy phải <em>đọc</em> được nét tay người.</h2>
+  <div class="cols-3" style="margin-top: 16px;">
+    <div class="col">
+      <h4>Tài chính · Ngân hàng</h4>
+      <p>ATM, đọc séc, biểu mẫu thuế, hóa đơn — yêu cầu &gt;99,9% để tránh sai giao dịch.</p>
+    </div>
+    <div class="col">
+      <h4>Bưu chính · Logistics</h4>
+      <p>USPS, FedEx, DHL, Amazon — đọc mã ZIP viết tay trên hàng tỷ kiện hàng/năm.</p>
+    </div>
+    <div class="col">
+      <h4>Y tế</h4>
+      <p>Số hóa đơn thuốc, hồ sơ bệnh nhân, kết quả xét nghiệm vào hệ thống EHR.</p>
+    </div>
+  </div>
+  <div class="cols-3" style="margin-top: 36px;">
+    <div class="col">
+      <h4>Giáo dục</h4>
+      <p>Chấm thi tự động, đọc số báo danh và mã đề trong các kỳ thi quy mô lớn.</p>
+    </div>
+    <div class="col">
+      <h4>Công nghiệp 4.0</h4>
+      <p>Nhà máy thông minh đọc số serial, mã lô viết tay từ dây chuyền sản xuất.</p>
+    </div>
+    <div class="col">
+      <h4>Mong muốn cốt lõi</h4>
+      <p><strong>Biến nét tay (analog) thành dữ liệu số có cấu trúc</strong> — tự động, nhanh, đáng tin.</p>
+    </div>
+  </div>
+  <div class="slide-num">05 / 18</div>
+  <div class="slide-foot"><span>I.1 · Tình huống thực tế</span><span>Trụ cột Bản chất</span></div>
+</section>
+
+<!-- 06 — Mô hình hóa -->
+<section class="slide" data-screen-label="06 Mô hình hoá">
+  <div class="kicker">Mô hình hóa · từ mơ hồ sang hình thức</div>
+  <h2 class="title">Phân loại đa lớp có giám sát, <em>10 nhãn rời rạc</em>.</h2>
+  <div class="cols-2" style="margin-top: 8px;">
+    <div>
+      <dl>
+        <div class="def-row"><dt>Đầu vào X</dt><dd>Ma trận pixel 28×28, chuẩn hóa về [0,1]. Mỗi ảnh = vector 784 chiều.</dd></div>
+        <div class="def-row"><dt>Đầu ra Y</dt><dd>10 nhãn rời rạc Y = {0, 1, …, 9}.</dd></div>
+        <div class="def-row"><dt>Hàm cần học</dt><dd>f: X → Y với f(x) = arg max_k P(Y=k | X=x).</dd></div>
+        <div class="def-row"><dt>Tập huấn luyện</dt><dd>60.000 cặp (xᵢ, yᵢ); tập kiểm tra độc lập 10.000 cặp.</dd></div>
+      </dl>
+    </div>
+    <div>
+      <h3 class="sub">Đầu ra mang giá trị thực sự ở <em>độ tin cậy</em>.</h3>
+      <p class="body">Softmax cho phân phối 10 chiều. Nhãn = arg max; <strong>confidence</strong> = giá trị max. Confidence thấp → tự động chuyển cho người duyệt (human-in-the-loop). Đây là chiếc cầu giữ chất lượng tổng hệ thống ở mức cao mà không tốn nhân lực cho phần dễ.</p>
+    </div>
+  </div>
+  <div class="slide-num">06 / 18</div>
+  <div class="slide-foot"><span>I.2 · Mô hình hóa toán học</span><span>Supervised multi-class classification</span></div>
+</section>
+
+<!-- 07 — DIVIDER II -->
+<section class="slide divider" data-screen-label="07 Phần II">
+  <div class="kicker">Trụ cột 02 · Phân loại &amp; Tiến hóa</div>
+  <h2>Ba họ ý tưởng,<br><em>ba triết lý</em>.</h2>
+  <p class="lede">Lịch sử bài toán phản ánh câu hỏi: máy nên học từ con người ở mức nào?</p>
+  <div class="slide-num">07 / 18</div>
+  <div class="slide-foot"><span>Phần II · Taxonomy</span><span>Cái “Lịch sử”</span></div>
+</section>
+
+<!-- 08 — Bảng tiến hóa -->
+<section class="slide" data-screen-label="08 Tiến hoá">
+  <div class="kicker">Ba thế hệ ý tưởng</div>
+  <h2 class="title">Từ <em>viết luật</em>, sang <em>đo lường</em>, đến <em>học biểu diễn</em>.</h2>
+  <table class="data" style="margin-top: 12px;">
+    <thead>
+      <tr><th>Thế hệ</th><th>Triết lý cốt lõi</th><th>Đại diện</th><th class="num">Acc. MNIST</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Rule-based<br><span class="muted mono" style="font-size:14px;letter-spacing:.1em;">trước 1990</span></td><td>Con người mã hóa kinh nghiệm thành luật if–else: số vòng, số nét giao, tỷ lệ cao/rộng.</td><td>Hệ if–else, phân tích topology</td><td class="num">&lt; 90%</td></tr>
+      <tr><td>ML cổ điển<br><span class="muted mono" style="font-size:14px;letter-spacing:.1em;">1990–2010</span></td><td>Con người thiết kế đặc trưng; máy học cách phân loại từ đặc trưng đó.</td><td>KNN, SVM+RBF, SVM+HOG, Random Forest</td><td class="num">97 – 99%</td></tr>
+      <tr><td>Deep Learning<br><span class="muted mono" style="font-size:14px;letter-spacing:.1em;">2012 – nay</span></td><td>Máy tự học cả đặc trưng lẫn cách phân loại, từ pixel thô.</td><td>LeNet → ResNet → EfficientNet → ViT</td><td class="num">&gt; 99,7%</td></tr>
+    </tbody>
+  </table>
+  <p class="note" style="margin-top: 32px;">Bước nhảy lớn nhất không phải accuracy mà là <strong style="color:var(--accent)">nút thắt thiết kế đặc trưng thủ công bị xóa</strong> — DL học representation tự động.</p>
+  <div class="slide-num">08 / 18</div>
+  <div class="slide-foot"><span>II.1 · Ba thế hệ thuật toán</span><span>Tiến hóa lịch sử</span></div>
+</section>
+
+<!-- 09 — CNN evolution -->
+<section class="slide" data-screen-label="09 CNN evolution">
+  <div class="kicker">Trong họ CNN · cải tiến mỗi thế hệ</div>
+  <h2 class="title">Mỗi kiến trúc, một <em>điểm yếu</em> được vá.</h2>
+  <table class="data" style="margin-top: 12px;">
+    <thead><tr><th>Kiến trúc</th><th class="num">Năm</th><th>Đột phá / Vá điểm yếu</th></tr></thead>
+    <tbody>
+      <tr><td><strong>LeNet-5</strong></td><td class="num">1998</td><td>CNN đầu tiên dùng thương mại — đọc séc cho Bank of America.</td></tr>
+      <tr><td><strong>AlexNet</strong></td><td class="num">2012</td><td>Sigmoid bão hòa → <strong>ReLU</strong>; overfit → <strong>Dropout</strong>; CPU → <strong>GPU</strong>.</td></tr>
+      <tr><td><strong>VGGNet</strong></td><td class="num">2014</td><td>Kernel lớn không hiệu quả → <strong>3×3 xếp chồng</strong>, sâu hơn nhưng ít tham số.</td></tr>
+      <tr><td><strong>GoogLeNet</strong></td><td class="num">2014</td><td>Phải chọn 1 kích thước kernel → <strong>Inception module</strong> chạy nhiều kích thước song song.</td></tr>
+      <tr><td><strong>ResNet</strong></td><td class="num">2015</td><td>Mạng càng sâu càng khó học (vanishing) → <strong>skip connection</strong>.</td></tr>
+      <tr><td><strong>EfficientNet</strong></td><td class="num">2019</td><td>Scaling tùy ý lãng phí → <strong>compound scaling</strong> tối ưu đồng thời depth/width/resolution.</td></tr>
+      <tr><td><strong>ViT</strong></td><td class="num">2020</td><td>Kernel cục bộ thiếu thông tin toàn cục → <strong>self-attention</strong> trên các patch.</td></tr>
+    </tbody>
+  </table>
+  <div class="slide-num">09 / 18</div>
+  <div class="slide-foot"><span>II.2 · Tiến hóa kiến trúc CNN</span><span>1998 – 2020</span></div>
+</section>
+
+<!-- 10 — DIVIDER III -->
+<section class="slide divider" data-screen-label="10 Phần III">
+  <div class="kicker">Trụ cột 03 · Trực giác &amp; Tư duy</div>
+  <h2>CNN sao chép cách <em>vỏ não</em><br>xử lý thị giác.</h2>
+  <p class="lede">Locality, weight sharing, translation equivariance, hierarchical composition — bốn niềm tin được đông cứng thành phép toán.</p>
+  <div class="slide-num">10 / 18</div>
+  <div class="slide-foot"><span>Phần III · Intuition</span><span>Cái “Logic”</span></div>
+</section>
+
+<!-- 11 — Trực giác CNN + 4 giả định -->
+<section class="slide" data-screen-label="11 Trực giác CNN">
+  <div class="kicker">Bốn giả định ngầm của CNN</div>
+  <h2 class="title">Khi giả định <em>đúng</em>, CNN thắng.<br>Khi vi phạm, hãy đổi họ thuật toán.</h2>
+  <div class="cols-2" style="margin-top: 8px;">
+    <div>
+      <h3 class="sub" style="font-size:36px;">Tương đồng vỏ não</h3>
+      <table class="data">
+        <thead><tr><th>Vùng não</th><th>Lớp CNN tương đương</th></tr></thead>
+        <tbody>
+          <tr><td>Võng mạc</td><td>Input layer (28×28×1)</td></tr>
+          <tr><td>V1 — cạnh có hướng</td><td>Conv 1 (32 filters)</td></tr>
+          <tr><td>V2 — góc, giao</td><td>Conv 2 (64 filters)</td></tr>
+          <tr><td>V4 — hình trung cấp</td><td>Conv sâu hơn</td></tr>
+          <tr><td>IT — đối tượng tổng thể</td><td>Dense + Softmax</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <h3 class="sub" style="font-size:36px;">Bốn giả định</h3>
+      <ul class="list" style="font-size:22px;">
+        <li><strong>Locality</strong> — pixel liên quan láng giềng → kernel nhỏ thay vì kết nối đầy đủ.</li>
+        <li><strong>Weight sharing</strong> — cùng bộ lọc dùng được khắp ảnh → giảm tham số từ O(H²W²) xuống O(k²).</li>
+        <li><strong>Translation equivariance</strong> — dịch ảnh thì feature map dịch tương ứng; pooling biến nó thành invariance cục bộ.</li>
+        <li><strong>Hierarchical composition</strong> — đặc trưng phức tạp = tổ hợp của đặc trưng đơn giản.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="slide-num">11 / 18</div>
+  <div class="slide-foot"><span>III · Bốn giả định CNN</span><span>Hubel–Wiesel · LeCun · Fukushima</span></div>
+</section>
+
+<!-- 12 — DIVIDER IV -->
+<section class="slide divider" data-screen-label="12 Phần IV">
+  <div class="kicker">Trụ cột 04 · Toán học hóa &amp; Ràng buộc</div>
+  <h2>Đông cứng trực giác<br>thành <em>công thức</em>.</h2>
+  <p class="lede">Mỗi ràng buộc của bài toán được mã hóa bởi đúng một thành phần toán học cụ thể.</p>
+  <div class="slide-num">12 / 18</div>
+  <div class="slide-foot"><span>Phần IV · Formalization</span><span>Cái “Công thức”</span></div>
+</section>
+
+<!-- 13 — Convolution + ReLU + Pooling + Softmax -->
+<section class="slide" data-screen-label="13 Toán học hoá">
+  <div class="kicker">Bốn phép toán cốt lõi</div>
+  <h2 class="title">Tích chập, ReLU, Pooling, <em>Softmax</em>.</h2>
+  <div class="cols-2">
+    <div>
+      <p class="eyebrow">Phép tích chập 2D</p>
+      <div class="formula">
+        S(i, j) = Σₘ Σₙ I(i+m, j+n) · K(m, n)
+        <span class="small">Đa kênh: cộng dồn theo c — cộng bias b. Kernel học bằng gradient descent.</span>
+      </div>
+      <p class="eyebrow" style="margin-top: 32px;">ReLU — phi tuyến rẻ tiền</p>
+      <div class="formula">
+        ReLU(x) = max(0, x)
+        <span class="small">Không bão hòa phía dương → gradient không biến mất khi mạng sâu.</span>
+      </div>
+    </div>
+    <div>
+      <p class="eyebrow">Max pooling — bất biến cục bộ</p>
+      <div class="formula">
+        P(i, j) = max<sub style="font-size:18px;">m,n ∈ p×p</sub> S(i·s + m, j·s + n)
+        <span class="small">Bất biến với dịch chuyển nhỏ; ít quan tâm vị trí pixel chính xác.</span>
+      </div>
+      <p class="eyebrow" style="margin-top: 32px;">Softmax — phân phối xác suất hợp lệ</p>
+      <div class="formula">
+        σ(z)_k = e^{z_k} / Σⱼ e^{z_j}
+        <span class="small">Đảm bảo σ_k ∈ (0,1), tổng = 1; đầu ra mang ý nghĩa xác suất + confidence.</span>
+      </div>
+    </div>
+  </div>
+  <div class="slide-num">13 / 18</div>
+  <div class="slide-foot"><span>IV.1 · Bốn phép toán cốt lõi</span><span>Cài cắm ràng buộc qua công thức</span></div>
+</section>
+
+<!-- 14 — Tham số + Loss + Adam -->
+<section class="slide" data-screen-label="14 Loss & Optimizer">
+  <div class="kicker">Tham số · Loss · Optimizer</div>
+  <h2 class="title">421.642 độ tự do, một <em>hàm mất mát khả vi</em>.</h2>
+  <div class="cols-2" style="margin-top: 8px;">
+    <div>
+      <table class="data">
+        <thead><tr><th>Lớp</th><th>Trực giác</th><th class="num">Tham số</th></tr></thead>
+        <tbody>
+          <tr><td>Conv2D · 32 · 3×3</td><td>32 loại cạnh ở mức thấp</td><td class="num">320</td></tr>
+          <tr><td>Conv2D · 64 · 3×3</td><td>64 tổ hợp ở mức cao hơn</td><td class="num">18.496</td></tr>
+          <tr><td>Dense · 128</td><td>Mã hóa đặc trưng 128-D</td><td class="num">401.536</td></tr>
+          <tr><td>Dense · 10</td><td>Phân lớp 10 chữ số</td><td class="num">1.290</td></tr>
+          <tr><td><strong>Tổng cộng</strong></td><td></td><td class="num"><strong>421.642</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <p class="eyebrow">Cross-Entropy Loss</p>
+      <div class="formula" style="font-size:36px;">
+        L = − Σ_k y_k · log(ŷ_k) = − log(ŷ_{y_true})
+        <span class="small">Phạt mạnh khi mô hình “tự tin sai”: log(0,01) = −4,6 vs log(0,5) = −0,69.</span>
+      </div>
+      <p class="eyebrow" style="margin-top: 28px;">Adam optimizer · mặc định</p>
+      <ul class="list" style="font-size:21px;">
+        <li><strong>Momentum</strong> mₜ = β₁mₜ₋₁ + (1−β₁)gₜ — β₁ = 0,9.</li>
+        <li><strong>RMSProp</strong> vₜ = β₂vₜ₋₁ + (1−β₂)gₜ² — β₂ = 0,999.</li>
+        <li><strong>Cập nhật</strong> θₜ = θₜ₋₁ − α · m̂ₜ / (√v̂ₜ + ε); α = 0,001.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="slide-num">14 / 18</div>
+  <div class="slide-foot"><span>IV.2 · Tham số &amp; tối ưu</span><span>Cross-Entropy + Adam</span></div>
+</section>
+
+<!-- 15 — DIVIDER V + nội dung loss vs metric -->
+<section class="slide" data-screen-label="15 Lệch pha">
+  <div class="kicker">Trụ cột 05 · Lệch pha Toán &amp; Thực tế</div>
+  <h2 class="title">Loss là cái <em>tối thiểu được</em>.<br>Metric là cái <em>thực sự cần</em>.</h2>
+  <div class="cols-2" style="margin-top: 16px;">
+    <div>
+      <p class="body"><strong>Tại sao không dùng Accuracy làm Loss?</strong> arg max là rời rạc, không khả vi — gradient gần 0 ở mọi nơi. Cross-Entropy là proxy khả vi đồng xu hướng với accuracy nhưng cho gradient trơn để gradient descent chạy được.</p>
+      <p class="body" style="margin-top:18px;">Hệ quả: Loss giảm có thể không kéo Accuracy tăng — mô hình có thể chỉ tăng confidence cho mẫu đã đúng. Đây là “nợ kỹ thuật” cố hữu của ML, lý do ta theo dõi cả hai trong huấn luyện.</p>
+    </div>
+    <div>
+      <p class="eyebrow">Lắp ráp mục tiêu phụ — sức mạnh dạng cộng</p>
+      <ul class="list" style="font-size:21px;">
+        <li><strong>L2</strong> — L = L_CE + λ‖θ‖² → giảm overfit.</li>
+        <li><strong>L1</strong> — L = L_CE + λ‖θ‖₁ → trọng số thưa, mô hình nhẹ.</li>
+        <li><strong>Fairness</strong> — phạt chênh lệch accuracy giữa nhóm dân cư.</li>
+        <li><strong>Adversarial</strong> — L = L_CE(x,y) + L_CE(x+δ, y).</li>
+      </ul>
+      <p class="note">Cộng được mục tiêu phụ mà không phải thiết kế lại toàn bộ → đây là vẻ đẹp của hàm mất mát dạng cộng.</p>
+    </div>
+  </div>
+  <div class="slide-num">15 / 18</div>
+  <div class="slide-foot"><span>V · Lệch pha Toán &amp; Thực tế</span><span>Loss vs. Metric</span></div>
+</section>
+
+<!-- 16 — Trở ngại đã/đang -->
+<section class="slide" data-screen-label="16 Rào cản">
+  <div class="kicker">Trụ cột 06 · Rào cản &amp; Thách thức</div>
+  <h2 class="title">Cái <em>đã vá</em> · Cái <em>còn lại</em>.</h2>
+  <div class="cols-2" style="margin-top: 12px;">
+    <div>
+      <p class="eyebrow">Đã giải</p>
+      <table class="data">
+        <thead><tr><th>Trở ngại</th><th>Giải pháp</th></tr></thead>
+        <tbody>
+          <tr><td>Vanishing gradient</td><td>ReLU + He init + BatchNorm</td></tr>
+          <tr><td>Overfitting</td><td>Dropout, L2, Augment, Early Stop</td></tr>
+          <tr><td>Mạng sâu khó train</td><td>Skip connection (ResNet)</td></tr>
+          <tr><td>CPU quá chậm</td><td>GPU · TPU</td></tr>
+          <tr><td>Thiếu nhãn</td><td>Transfer learning, pre-training</td></tr>
+          <tr><td>Nhúng chậm</td><td>Quantization, Pruning, Distillation</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <p class="eyebrow">Còn tồn đọng</p>
+      <table class="data">
+        <thead><tr><th>Vấn đề</th><th>Mô tả</th></tr></thead>
+        <tbody>
+          <tr><td>Distribution shift</td><td>99,1% trên MNIST → 88–94% trên ảnh điện thoại ánh sáng kém.</td></tr>
+          <tr><td>Adversarial</td><td>Nhiễu nhỏ (‖δ‖∞ &lt; 0,03) làm sai mô hình với confidence cao.</td></tr>
+          <tr><td>Interpretability</td><td>Hộp đen — khó dùng trong y tế, pháp lý, tài chính.</td></tr>
+          <tr><td>OOD detection</td><td>Trả lời tự tin cho cả ảnh không phải chữ số.</td></tr>
+          <tr><td>Biến đổi hình học lớn</td><td>Không bất biến với xoay &gt; 15°, scale lớn, perspective.</td></tr>
+          <tr><td>Few-shot</td><td>Cần hàng nghìn mẫu/lớp; con người chỉ cần vài mẫu.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="slide-num">16 / 18</div>
+  <div class="slide-foot"><span>VI · Rào cản hiện tại</span><span>Đã vá / Còn lại</span></div>
+</section>
+
+<!-- 17 — Phân công 4 thành viên -->
+<section class="slide" data-screen-label="17 Phân công">
+  <div class="kicker">Phân công · 4 thành viên · Hướng phát triển</div>
+  <h2 class="title">Mỗi người một <em>trụ cột</em>.</h2>
+  <div class="cols-4" style="margin-top: 16px;">
+    <div class="col">
+      <h4>Thành viên 01 · Nhóm trưởng</h4>
+      <p><strong>Nguyễn Ngọc Phú · N22DCCN159</strong></p>
+      <p class="muted" style="margin-top:8px;">Trụ cột I + II. Tổng hợp tài liệu, kiến trúc báo cáo, chỉnh hợp mã nguồn và bản trình bày cuối.</p>
+    </div>
+    <div class="col">
+      <h4>Thành viên 02</h4>
+      <p><strong>—</strong></p>
+      <p class="muted" style="margin-top:8px;">Trụ cột III + IV. Trực giác CNN; toán hóa convolution, ReLU, pooling, softmax, loss, Adam.</p>
+    </div>
+    <div class="col">
+      <h4>Thành viên 03</h4>
+      <p><strong>—</strong></p>
+      <p class="muted" style="margin-top:8px;">Trụ cột V. Phân tích Loss vs. Metric, regularization; thực nghiệm Cross-Entropy + Adam.</p>
+    </div>
+    <div class="col">
+      <h4>Thành viên 04</h4>
+      <p><strong>—</strong></p>
+      <p class="muted" style="margin-top:8px;">Trụ cột VI. Rào cản: distribution shift, adversarial, interpretability; hướng phát triển.</p>
+    </div>
+  </div>
+  <div class="rule" style="margin-top: 48px;"></div>
+  <p class="eyebrow" style="margin-top: 24px;">Năm hướng phát triển kế tiếp</p>
+  <ul class="list" style="font-size:22px; margin-top: 8px;">
+    <li><strong>Data augmentation nâng cao</strong> — elastic distortion, MixUp, CutMix, RandAugment.</li>
+    <li><strong>Self-supervised &amp; transfer learning</strong> — SimCLR, MoCo, MAE giảm phụ thuộc nhãn.</li>
+    <li><strong>Capsule Networks</strong> — bất biến tự nhiên với biến đổi affine.</li>
+    <li><strong>Vision Transformer / kiến trúc lai</strong> — ViT, Swin, ConvNeXt.</li>
+    <li><strong>Explainable &amp; Robust AI</strong> — Grad-CAM, LIME, adversarial training, certified robustness.</li>
+  </ul>
+  <div class="slide-num">17 / 18</div>
+  <div class="slide-foot"><span>Phân công &amp; Hướng phát triển</span><span>Đồ án CNN/MNIST</span></div>
+</section>
+
+<!-- 18 — Kết luận -->
+<section class="slide" data-screen-label="18 Kết luận">
+  <div class="kicker">Kết luận</div>
+  <p class="pullquote">Một bài toán tưởng đã giải xong vẫn còn là sân chơi phong phú — nếu ta đặt đúng câu hỏi từ đầu.</p>
+  <p class="attribution">Báo cáo đồ án · CNN trên MNIST · 2026</p>
+  <div class="rule thick" style="margin-top: 64px;"></div>
+  <div class="cols-3" style="margin-top: 36px;">
+    <div class="col">
+      <h4>Hành trình</h4>
+      <p>Pixel 28×28 → mô hình hóa → trực giác sinh học → toán học hóa → loss/metric → giới hạn còn lại.</p>
+    </div>
+    <div class="col">
+      <h4>Bài học</h4>
+      <p>Học biểu diễn &gt; thiết kế đặc trưng. Toán học là chìa khóa để debug và sáng tạo, không chỉ để dùng mô hình.</p>
+    </div>
+    <div class="col">
+      <h4>Kế tiếp</h4>
+      <p>Mở rộng sang chữ cái, ngôn ngữ phi Latin, real-time recognition, Explainable AI và triển khai trên thiết bị nhúng.</p>
+    </div>
+  </div>
+  <div class="section-meta">
+    <div class="meta-item"><h5>Học viện</h5><p>Học viện Công nghệ<br>Bưu chính Viễn thông · TP.HCM</p></div>
+    <div class="meta-item"><h5>Môn học</h5><p>Chuyên đề Công nghệ<br>Phần mềm</p></div>
+    <div class="meta-item"><h5>Giảng viên</h5><p>—</p></div>
+    <div class="meta-item"><h5>Năm học</h5><p>2025 — 2026</p></div>
+  </div>
+  <div class="slide-num">18 / 18</div>
+  <div class="slide-foot"><span>Cảm ơn</span><span>Q &amp; A</span></div>
+</section>
+  </div>
+</div>
+<nav class="nav" aria-label="Slide navigation">
+  <button id="prev">← Prev</button>
+  <span class="counter"><span id="cur">1</span> / <span id="tot">1</span></span>
+  <button id="next">Next →</button>
+</nav>
+<script>
+(function(){
+  const STAGE_W = 1920, STAGE_H = 1080;
+  const stage = document.getElementById('stage');
+  const slides = Array.from(stage.querySelectorAll('.slide'));
+  const total = slides.length;
+  const KEY = 'cnn-mnist-deck-pos-v1';
+  let idx = parseInt(localStorage.getItem(KEY) || '0', 10);
+  if (isNaN(idx) || idx < 0 || idx >= total) idx = 0;
+  document.getElementById('tot').textContent = total;
+  function show(i){
+    idx = Math.max(0, Math.min(total - 1, i));
+    slides.forEach((s, k) => s.classList.toggle('active', k === idx));
+    document.getElementById('cur').textContent = idx + 1;
+    localStorage.setItem(KEY, String(idx));
+  }
+  function fit(){
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const s = Math.min(vw / STAGE_W, vh / STAGE_H);
+    const tx = Math.round((vw - STAGE_W * s) / 2);
+    const ty = Math.round((vh - STAGE_H * s) / 2);
+    stage.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + s + ')';
+  }
+  window.addEventListener('resize', fit);
+  if (window.ResizeObserver) { new ResizeObserver(fit).observe(document.documentElement); }
+  fit();
+  document.getElementById('prev').addEventListener('click', () => show(idx - 1));
+  document.getElementById('next').addEventListener('click', () => show(idx + 1));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); show(idx + 1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); show(idx - 1); }
+    else if (e.key === 'Home') { e.preventDefault(); show(0); }
+    else if (e.key === 'End') { e.preventDefault(); show(total - 1); }
+  });
+  show(idx);
+})();
+</script>
+</body>
+</html>
