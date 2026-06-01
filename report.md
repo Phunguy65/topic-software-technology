@@ -237,6 +237,64 @@ Khi 4 giả định đúng, CNN cực kỳ hiệu quả. Khi vi phạm (dữ li�
 - **SVM tin** rằng: "có một biên phân cách phẳng trong không gian đặc trưng phù hợp". Cần kernel tốt để biến biên phi tuyến thành phẳng.
 - **CNN tin** rằng: "đặc trưng có cấu trúc cục bộ và phân cấp". Phù hợp với ảnh tự nhiên.
 
+## Cầu nối: Từ trực giác đến công thức toán
+
+Phần này làm rõ mối liên hệ hai chiều giữa Trụ cột 3 (Trực giác) và Trụ cột 4 (Toán học): mỗi trực giác dẫn đến công thức nào, và ngược lại mỗi công thức phục vụ trực giác nào.
+
+### Bảng ánh xạ Trực giác → Công thức
+
+| # | Trực giác (Trụ cột 3) | Công thức toán (Trụ cột 4) | Tại sao công thức này hiện thực hóa được trực giác |
+|---|---|---|---|
+| 1 | "Pixel chỉ liên quan đến láng giềng" (Locality) | $S(i,j) = \sum_m \sum_n I(i+m, j+n) \cdot K(m, n)$ — kernel 3×3 chỉ nhìn 9 pixel | Phép tích chập **giới hạn vùng nhìn** bằng kích thước kernel. Kernel 3×3 = mỗi neuron chỉ kết nối 9 pixel, không phải 784. |
+| 2 | "Cùng một cạnh hữu ích ở mọi vị trí" (Weight sharing) | Cùng một $K(m,n)$ được dùng cho **mọi** $(i,j)$ — không có $K_{i,j}$ riêng | Chia sẻ trọng số = dùng chung kernel. Giảm tham số từ $784 \times 784 = 614.656$ (fully connected) xuống $3 \times 3 = 9$ (1 kernel). |
+| 3 | "Vị trí chính xác không quan trọng, chỉ cần biết có hay không" (Invariance) | $P(i,j) = \max_{m,n} S(i \cdot s + m, j \cdot s + n)$ — Max Pooling | Max chọn giá trị lớn nhất trong vùng 2×2 → dù đặc trưng dịch 1 pixel, max vẫn bắt được. Tạo **bất biến cục bộ**. |
+| 4 | "Đặc trưng phức tạp = tổ hợp đặc trưng đơn giản" (Hierarchy) | Xếp chồng: $S_2 = \text{ReLU}(K_2 * S_1)$, $S_3 = \text{ReLU}(K_3 * S_2)$, ... | Mỗi lớp nhận feature map của lớp trước làm input → lớp 2 học tổ hợp của lớp 1, lớp 3 học tổ hợp của lớp 2. |
+| 5 | "Mạng phải phi tuyến để phân biệt 10 lớp" | $\text{ReLU}(x) = \max(0, x)$ chèn sau mỗi lớp tuyến tính | Không có ReLU, 100 lớp tuyến tính = 1 lớp tuyến tính. ReLU "bẻ cong" không gian để tạo biên phân loại phức tạp. |
+| 6 | "Đầu ra phải là xác suất để so sánh được" | $\sigma(z)_k = \frac{e^{z_k}}{\sum_j e^{z_j}}$ — Softmax | Ép 10 logit thành phân phối xác suất hợp lệ (dương, tổng = 1). Cho phép diễn giải "mô hình tin 97% đây là số 3". |
+| 7 | "Phạt nặng khi mô hình tự tin sai" | $L = -\log(\hat{y}_{y_\text{true}})$ — Cross-Entropy | $-\log(0{,}01) = 4{,}6$ phạt gấp 6,7 lần so với $-\log(0{,}5) = 0{,}69$. Gradient lớn khi sai → học nhanh từ lỗi. |
+
+### Đọc ngược: Từ công thức → trực giác
+
+Khi gặp một công thức trong Trụ cột 4, luôn hỏi: **"Công thức này phục vụ quan sát nào của con người?"**
+
+- Thấy **kernel 3×3** → hỏi: tại sao không 28×28? → Vì con người quan sát rằng pixel chỉ liên quan cục bộ.
+- Thấy **Max Pooling 2×2** → hỏi: tại sao bỏ 75% thông tin? → Vì con người nhận ra vị trí chính xác không quan trọng bằng sự hiện diện.
+- Thấy **Softmax** → hỏi: tại sao không chỉ lấy argmax? → Vì con người cần biết mô hình "chắc bao nhiêu phần trăm" để quyết định có tin hay chuyển cho người kiểm tra.
+- Thấy **Dropout 0,5** → hỏi: tại sao tắt ngẫu nhiên neuron? → Vì con người quan sát rằng mạng hay "thuộc bài" (overfitting) – Dropout buộc mạng học đặc trưng phân tán, không phụ thuộc vào một neuron đơn lẻ.
+
+### Ví dụ minh họa khi thuyết trình
+
+**Slide gợi ý**: Vẽ mũi tên hai chiều giữa hai cột:
+
+```
+TRỰC GIÁC (Trụ cột 3)              CÔNG THỨC (Trụ cột 4)
+─────────────────────               ─────────────────────
+"Pixel liên quan cục bộ"  ──────►  Kernel 3×3, tích chập
+                           ◄──────  (Tại sao 3×3? Vì locality)
+
+"Cùng cạnh ở mọi nơi"    ──────►  Weight sharing (1 kernel cho mọi vị trí)
+                           ◄──────  (Tại sao share? Vì translation invariance)
+
+"Có hay không > ở đâu"    ──────►  Max Pooling 2×2
+                           ◄──────  (Tại sao max? Vì chỉ cần presence)
+
+"Cạnh → góc → hình"       ──────►  Xếp chồng Conv layers
+                           ◄──────  (Tại sao nhiều lớp? Vì hierarchy)
+
+"Phải phi tuyến"           ──────►  ReLU sau mỗi lớp
+                           ◄──────  (Tại sao ReLU? Vì cần biên cong)
+
+"Đầu ra là xác suất"      ──────►  Softmax
+                           ◄──────  (Tại sao Softmax? Vì cần diễn giải)
+
+"Phạt mạnh khi sai"       ──────►  Cross-Entropy Loss
+                           ◄──────  (Tại sao -log? Vì phạt tỉ lệ nghịch)
+```
+
+Khi thuyết trình, mỗi khi giới thiệu một công thức mới, **bắt đầu bằng trực giác** ("Con người quan sát rằng..."), rồi mới đưa công thức ("Để hiện thực hóa quan sát này, ta dùng..."). Ngược lại, khi ai hỏi "tại sao dùng công thức này?", trả lời bằng trực giác tương ứng.
+
+---
+
 # 6. Trụ cột 4: Toán học hóa và Ràng buộc (Formalization – Cái "Công thức")
 
 > Mục tiêu: hiểu cách biến trực giác thành phép toán cụ thể.
@@ -335,6 +393,55 @@ Năm metric chính được sử dụng:
 - **Sự lệch pha**: Loss giảm có thể không kéo Accuracy tăng tương ứng. Ví dụ, mô hình có thể giảm CE bằng cách tăng confidence cho mẫu đã đúng (không thay đổi accuracy) thay vì sửa mẫu sai. Đây là lý do ta theo dõi cả Loss và Metric trong quá trình train.
 
 > **Tối ưu toán học** ≠ **đạt được mục tiêu**. Loss là cái ta tối thiểu được; Metric là cái ta thực sự quan tâm. Khoảng cách này là một dạng "nợ kỹ thuật" cố hữu của ML.
+
+## Ví dụ cụ thể: Lệch pha giữa Loss và Metric
+
+**Tình huống**: Mô hình CNN đang train trên MNIST, epoch 8 → epoch 9:
+
+| Epoch | Cross-Entropy Loss | Accuracy |
+|---|---|---|
+| 8 | 0,0289 | 99,11% |
+| 9 | 0,0267 | 99,11% |
+
+Loss giảm từ 0,0289 xuống 0,0267 (cải thiện 7,6%), nhưng accuracy **không đổi** ở 99,11%.
+
+**Giải thích**: Loss giảm vì mô hình tăng confidence cho 9.911 mẫu đã đúng (ví dụ: từ 92% lên 97% cho nhãn đúng), nhưng 89 mẫu sai vẫn sai. Cross-Entropy "thưởng" việc tự tin hơn cho mẫu đúng, dù accuracy không thay đổi.
+
+**Tình huống ngược – Loss tăng nhưng Metric cải thiện**: Giả sử mô hình đang dự đoán 50 mẫu chữ "9" sai thành "4" với confidence 51% cho "4". Sau một bước cập nhật, mô hình chuyển sang dự đoán đúng "9" với confidence chỉ 55%. Accuracy tăng 50 mẫu, nhưng tổng loss có thể tăng vì $-\log(0{,}55) = 0{,}60$ lớn hơn $-\log(0{,}51) = 0{,}67$ trên nhãn "4" cũ – tức là loss trên các mẫu khác bị ảnh hưởng bởi sự phân phối lại xác suất.
+
+**Bài học cho thuyết trình**: Khi báo cáo kết quả, luôn trình bày **cả Loss lẫn Metric** theo từng epoch. Nếu chỉ nhìn Loss giảm mà kết luận "mô hình đang tốt lên" là sai – phải kiểm tra Accuracy có tăng tương ứng không.
+
+## Ví dụ cụ thể: Lệch pha giữa Metric và Ứng dụng thực tế
+
+**Tình huống 1 – Accuracy 99,1% nhưng ngân hàng từ chối triển khai**:
+
+Mô hình đạt 99,1% trên MNIST test set. Nhưng khi ngân hàng thử nghiệm với ảnh séc thật:
+- Séc viết bằng bút mực xanh trên nền có hoa văn → accuracy rớt xuống 91%.
+- Số tiền "1.000.000" bị nhận nhầm thành "7.000.000" → thiệt hại 6 triệu đồng/giao dịch.
+- Ngân hàng yêu cầu: sai **0 lần** trên 10.000 giao dịch cho số tiền > 1 triệu. Accuracy 99,1% = 89 lỗi/10.000 → **không đạt yêu cầu nghiệp vụ**.
+
+**Tình huống 2 – F1-Score 99% nhưng bưu chính vẫn giao nhầm**:
+
+Mô hình phân loại mã ZIP đạt F1 = 99%. Nhưng:
+- Mã ZIP "70000" (TP.HCM) bị nhầm thành "10000" (Hà Nội) với tần suất 0,3%.
+- 0,3% × 1 triệu kiện hàng/ngày = 3.000 kiện giao nhầm thành phố mỗi ngày.
+- Chi phí giao lại: 50.000đ/kiện × 3.000 = 150 triệu đồng/ngày thiệt hại.
+
+Metric "tốt" trên giấy nhưng **hậu quả kinh doanh không chấp nhận được** vì metric đo trung bình, còn ứng dụng quan tâm đến worst-case trên các lớp nhạy cảm.
+
+**Tình huống 3 – Confusion matrix đẹp nhưng người dùng bực bội**:
+
+Mô hình nhận diện chữ số trên app điện thoại đạt 98,5% accuracy khi test offline. Nhưng khi triển khai:
+- Người dùng chụp ảnh nghiêng 30° → mô hình trả lời sai nhưng **confidence 95%** (không có cơ chế "tôi không biết").
+- Người dùng mất niềm tin vì app "tự tin sai" → uninstall.
+- Metric không đo **trải nghiệm người dùng**: thời gian phản hồi, khả năng từ chối trả lời khi không chắc, UX khi sai.
+
+**Bảng tổng hợp hai kiểu lệch pha**:
+
+| Kiểu lệch pha | Nguyên nhân gốc | Ví dụ MNIST | Cách phát hiện |
+|---|---|---|---|
+| Loss tốt, Metric tệ | Loss thưởng confidence, không thưởng đúng/sai | Loss giảm 7,6% nhưng accuracy đứng yên | Vẽ cả hai đường trên cùng biểu đồ, quan sát divergence |
+| Metric tốt, Ứng dụng tệ | Metric đo trung bình, ứng dụng quan tâm worst-case hoặc chi phí không đều | 99,1% accuracy nhưng 89 lỗi × chi phí cao = thiệt hại lớn | Tính **cost-weighted error**, test trên dữ liệu thực, đo user satisfaction |
 
 ## Độ linh hoạt khi thêm điều kiện mới
 

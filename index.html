@@ -324,6 +324,43 @@ table.data tbody tr:last-child td { border-bottom: none; }
 }
 .nav button:hover { background: rgba(251,250,247,0.12); }
 .nav .counter { padding: 0 10px; }
+/* --- Figures & diagrams --- */
+.slide-fig {
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  box-shadow: 0 4px 24px rgba(0,0,0,0.06);
+  object-fit: contain;
+  background: var(--surface);
+}
+.fig-row {
+  display: flex; gap: 32px; align-items: center; justify-content: center;
+  margin-top: 24px;
+}
+.fig-row img { max-height: 100%; }
+.fig-caption {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+  text-align: center;
+  margin-top: 14px;
+  text-transform: uppercase;
+}
+.fig-full {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  margin-top: 16px;
+}
+.fig-full img { max-width: 100%; max-height: 580px; }
+.fig-split {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 48px;
+  align-items: center; margin-top: 24px; flex: 1;
+}
+.fig-split img { max-width: 100%; max-height: 520px; border-radius: 6px; border: 1px solid var(--border); }
+.fig-split .fig-item { display: flex; flex-direction: column; align-items: center; }
+/* --- CNN architecture SVG --- */
+.arch-svg { margin-top: 24px; flex: 1; display: flex; align-items: center; justify-content: center; }
+.arch-svg svg { max-width: 100%; max-height: 600px; }
 @media print {
   html, body { background: white; overflow: visible; width: auto; height: auto; }
   .viewport { position: static; overflow: visible; }
@@ -358,15 +395,15 @@ table.data tbody tr:last-child td { border-bottom: none; }
     </div>
     <div>
       <h6>Thành viên 02</h6>
-      <p>—<br><span class="mssv">MSSV</span></p>
+      <p>Phạm Đăng Khôi<br><span class="mssv">N22DCCN044</span></p>
     </div>
     <div>
       <h6>Thành viên 03</h6>
-      <p>—<br><span class="mssv">MSSV</span></p>
+      <p>Nguyễn Thanh Khai<br><span class="mssv">N21DCCN041</span></p>
     </div>
     <div>
       <h6>Thành viên 04</h6>
-      <p>—<br><span class="mssv">MSSV</span></p>
+      <p>Nguyễn Khắc Trung Kiên<br><span class="mssv">N22DCCN045</span></p>
     </div>
   </div>
 </section>
@@ -382,7 +419,7 @@ table.data tbody tr:last-child td { border-bottom: none; }
     <div class="stat"><div class="num">99.1%</div><div class="label">Độ chính xác CNN</div><div class="desc">Trên tập kiểm tra MNIST với kiến trúc 2 conv + 1 FC.</div></div>
     <div class="stat"><div class="num">421K</div><div class="label">Tham số học</div><div class="desc">Số tham số mô hình; chia sẻ trọng số giữ con số ở mức hợp lý.</div></div>
   </div>
-  <div class="slide-num">02 / 18</div>
+  <div class="slide-num">02 / 24</div>
   <div class="slide-foot"><span>CNN · MNIST</span><span>Báo cáo đồ án · 2026</span></div>
 </section>
 
@@ -410,7 +447,7 @@ table.data tbody tr:last-child td { border-bottom: none; }
       </table>
     </div>
   </div>
-  <div class="slide-num">03 / 18</div>
+  <div class="slide-num">03 / 24</div>
   <div class="slide-foot"><span>Cấu trúc báo cáo</span><span>Sáu trụ cột phân tích</span></div>
 </section>
 
@@ -419,8 +456,8 @@ table.data tbody tr:last-child td { border-bottom: none; }
   <div class="kicker">Trụ cột 01 · Bản chất &amp; Bối cảnh</div>
   <h2>Bài toán <em>thực sự</em> là gì?</h2>
   <p class="lede">Trước khi mô hình hóa, ta cần hỏi: con người dùng nó ở đâu, và họ muốn giải quyết điều gì?</p>
-  <div class="slide-num">04 / 18</div>
-  <div class="slide-foot"><span>Phần I · Ontology</span><span>Cái “Tại sao”</span></div>
+  <div class=”slide-num”>04 / 24</div>
+  <div class=”slide-foot”><span>Phần I · Ontology</span><span>Cái “Tại sao”</span></div>
 </section>
 
 <!-- 05 — Tình huống thực tế -->
@@ -455,8 +492,26 @@ table.data tbody tr:last-child td { border-bottom: none; }
       <p><strong>Biến nét tay (analog) thành dữ liệu số có cấu trúc</strong> — tự động, nhanh, đáng tin.</p>
     </div>
   </div>
-  <div class="slide-num">05 / 18</div>
+  <div class="slide-num">05 / 24</div>
   <div class="slide-foot"><span>I.1 · Tình huống thực tế</span><span>Trụ cột Bản chất</span></div>
+</section>
+
+<!-- 05b — Minh họa bộ dữ liệu MNIST -->
+<section class="slide" data-screen-label="05b Dữ liệu MNIST">
+  <div class="kicker">Bộ dữ liệu MNIST · 70.000 mẫu</div>
+  <h2 class="title">Ảnh 28×28 grayscale — <em>đa dạng nét viết</em>.</h2>
+  <div class="fig-split">
+    <div class="fig-item">
+      <img src="figures/sample_predictions.png" alt="Ví dụ các mẫu ảnh MNIST với dự đoán" class="slide-fig">
+      <p class="fig-caption">Mẫu ảnh + dự đoán của mô hình</p>
+    </div>
+    <div class="fig-item">
+      <img src="figures/class_distribution.png" alt="Phân phối số lượng mẫu theo lớp" class="slide-fig">
+      <p class="fig-caption">Phân phối mẫu theo lớp 0–9</p>
+    </div>
+  </div>
+  <div class="slide-num">06 / 24</div>
+  <div class="slide-foot"><span>I · Dữ liệu MNIST</span><span>60K train · 10K test</span></div>
 </section>
 
 <!-- 06 — Mô hình hóa -->
@@ -477,7 +532,7 @@ table.data tbody tr:last-child td { border-bottom: none; }
       <p class="body">Softmax cho phân phối 10 chiều. Nhãn = arg max; <strong>confidence</strong> = giá trị max. Confidence thấp → tự động chuyển cho người duyệt (human-in-the-loop). Đây là chiếc cầu giữ chất lượng tổng hệ thống ở mức cao mà không tốn nhân lực cho phần dễ.</p>
     </div>
   </div>
-  <div class="slide-num">06 / 18</div>
+  <div class="slide-num">07 / 24</div>
   <div class="slide-foot"><span>I.2 · Mô hình hóa toán học</span><span>Supervised multi-class classification</span></div>
 </section>
 
@@ -486,8 +541,8 @@ table.data tbody tr:last-child td { border-bottom: none; }
   <div class="kicker">Trụ cột 02 · Phân loại &amp; Tiến hóa</div>
   <h2>Ba họ ý tưởng,<br><em>ba triết lý</em>.</h2>
   <p class="lede">Lịch sử bài toán phản ánh câu hỏi: máy nên học từ con người ở mức nào?</p>
-  <div class="slide-num">07 / 18</div>
-  <div class="slide-foot"><span>Phần II · Taxonomy</span><span>Cái “Lịch sử”</span></div>
+  <div class=”slide-num”>08 / 24</div>
+  <div class=”slide-foot”><span>Phần II · Taxonomy</span><span>Cái “Lịch sử”</span></div>
 </section>
 
 <!-- 08 — Bảng tiến hóa -->
@@ -505,7 +560,7 @@ table.data tbody tr:last-child td { border-bottom: none; }
     </tbody>
   </table>
   <p class="note" style="margin-top: 32px;">Bước nhảy lớn nhất không phải accuracy mà là <strong style="color:var(--accent)">nút thắt thiết kế đặc trưng thủ công bị xóa</strong> — DL học representation tự động.</p>
-  <div class="slide-num">08 / 18</div>
+  <div class="slide-num">09 / 24</div>
   <div class="slide-foot"><span>II.1 · Ba thế hệ thuật toán</span><span>Tiến hóa lịch sử</span></div>
 </section>
 
@@ -525,7 +580,7 @@ table.data tbody tr:last-child td { border-bottom: none; }
       <tr><td><strong>ViT</strong></td><td class="num">2020</td><td>Kernel cục bộ thiếu thông tin toàn cục → <strong>self-attention</strong> trên các patch.</td></tr>
     </tbody>
   </table>
-  <div class="slide-num">09 / 18</div>
+  <div class="slide-num">10 / 24</div>
   <div class="slide-foot"><span>II.2 · Tiến hóa kiến trúc CNN</span><span>1998 – 2020</span></div>
 </section>
 
@@ -534,8 +589,8 @@ table.data tbody tr:last-child td { border-bottom: none; }
   <div class="kicker">Trụ cột 03 · Trực giác &amp; Tư duy</div>
   <h2>CNN sao chép cách <em>vỏ não</em><br>xử lý thị giác.</h2>
   <p class="lede">Locality, weight sharing, translation equivariance, hierarchical composition — bốn niềm tin được đông cứng thành phép toán.</p>
-  <div class="slide-num">10 / 18</div>
-  <div class="slide-foot"><span>Phần III · Intuition</span><span>Cái “Logic”</span></div>
+  <div class=”slide-num”>11 / 24</div>
+  <div class=”slide-foot”><span>Phần III · Intuition</span><span>Cái “Logic”</span></div>
 </section>
 
 <!-- 11 — Trực giác CNN + 4 giả định -->
@@ -566,17 +621,127 @@ table.data tbody tr:last-child td { border-bottom: none; }
       </ul>
     </div>
   </div>
-  <div class="slide-num">11 / 18</div>
+  <div class="slide-num">12 / 24</div>
   <div class="slide-foot"><span>III · Bốn giả định CNN</span><span>Hubel–Wiesel · LeCun · Fukushima</span></div>
+</section>
+
+<!-- 11b — Sơ đồ kiến trúc CNN -->
+<section class="slide" data-screen-label="11b Kiến trúc CNN">
+  <div class="kicker">Kiến trúc mô hình · 421.642 tham số</div>
+  <h2 class="title">Luồng dữ liệu qua <em>8 lớp</em>.</h2>
+  <div class="arch-svg">
+    <svg viewBox="0 0 1660 480" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:480px;">
+      <defs>
+        <marker id="arrowhead" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#b5341e"/>
+        </marker>
+      </defs>
+      <!-- Input -->
+      <rect x="20" y="160" width="120" height="160" rx="8" fill="#f5f3ef" stroke="#d9d4c9" stroke-width="2"/>
+      <text x="80" y="230" text-anchor="middle" font-family="monospace" font-size="13" fill="#1a1815">28×28×1</text>
+      <text x="80" y="255" text-anchor="middle" font-family="monospace" font-size="11" fill="#6b6660">Input</text>
+      <!-- Arrow -->
+      <line x1="145" y1="240" x2="185" y2="240" stroke="#b5341e" stroke-width="2" marker-end="url(#arrowhead)"/>
+      <!-- Conv1 -->
+      <rect x="190" y="130" width="140" height="220" rx="8" fill="#fef2ef" stroke="#b5341e" stroke-width="2"/>
+      <text x="260" y="210" text-anchor="middle" font-family="monospace" font-size="13" fill="#1a1815" font-weight="bold">Conv2D</text>
+      <text x="260" y="232" text-anchor="middle" font-family="monospace" font-size="11" fill="#6b6660">32 filters 3×3</text>
+      <text x="260" y="254" text-anchor="middle" font-family="monospace" font-size="11" fill="#6b6660">ReLU</text>
+      <text x="260" y="280" text-anchor="middle" font-family="monospace" font-size="10" fill="#b5341e">28×28×32</text>
+      <!-- Arrow -->
+      <line x1="335" y1="240" x2="375" y2="240" stroke="#b5341e" stroke-width="2" marker-end="url(#arrowhead)"/>
+      <!-- MaxPool1 -->
+      <rect x="380" y="170" width="120" height="140" rx="8" fill="#f0f7f4" stroke="#2d8a5e" stroke-width="2"/>
+      <text x="440" y="225" text-anchor="middle" font-family="monospace" font-size="13" fill="#1a1815" font-weight="bold">MaxPool</text>
+      <text x="440" y="248" text-anchor="middle" font-family="monospace" font-size="11" fill="#6b6660">2×2</text>
+      <text x="440" y="272" text-anchor="middle" font-family="monospace" font-size="10" fill="#2d8a5e">14×14×32</text>
+      <!-- Arrow -->
+      <line x1="505" y1="240" x2="545" y2="240" stroke="#b5341e" stroke-width="2" marker-end="url(#arrowhead)"/>
+      <!-- Conv2 -->
+      <rect x="550" y="120" width="140" height="240" rx="8" fill="#fef2ef" stroke="#b5341e" stroke-width="2"/>
+      <text x="620" y="210" text-anchor="middle" font-family="monospace" font-size="13" fill="#1a1815" font-weight="bold">Conv2D</text>
+      <text x="620" y="232" text-anchor="middle" font-family="monospace" font-size="11" fill="#6b6660">64 filters 3×3</text>
+      <text x="620" y="254" text-anchor="middle" font-family="monospace" font-size="11" fill="#6b6660">ReLU</text>
+      <text x="620" y="280" text-anchor="middle" font-family="monospace" font-size="10" fill="#b5341e">14×14×64</text>
+      <!-- Arrow -->
+      <line x1="695" y1="240" x2="735" y2="240" stroke="#b5341e" stroke-width="2" marker-end="url(#arrowhead)"/>
+      <!-- MaxPool2 -->
+      <rect x="740" y="170" width="120" height="140" rx="8" fill="#f0f7f4" stroke="#2d8a5e" stroke-width="2"/>
+      <text x="800" y="225" text-anchor="middle" font-family="monospace" font-size="13" fill="#1a1815" font-weight="bold">MaxPool</text>
+      <text x="800" y="248" text-anchor="middle" font-family="monospace" font-size="11" fill="#6b6660">2×2</text>
+      <text x="800" y="272" text-anchor="middle" font-family="monospace" font-size="10" fill="#2d8a5e">7×7×64</text>
+      <!-- Arrow -->
+      <line x1="865" y1="240" x2="905" y2="240" stroke="#b5341e" stroke-width="2" marker-end="url(#arrowhead)"/>
+      <!-- Flatten -->
+      <rect x="910" y="190" width="100" height="100" rx="8" fill="#f5f3ef" stroke="#d9d4c9" stroke-width="2"/>
+      <text x="960" y="235" text-anchor="middle" font-family="monospace" font-size="12" fill="#1a1815" font-weight="bold">Flatten</text>
+      <text x="960" y="258" text-anchor="middle" font-family="monospace" font-size="10" fill="#6b6660">3.136</text>
+      <!-- Arrow -->
+      <line x1="1015" y1="240" x2="1055" y2="240" stroke="#b5341e" stroke-width="2" marker-end="url(#arrowhead)"/>
+      <!-- Dense 128 -->
+      <rect x="1060" y="150" width="140" height="180" rx="8" fill="#f3f0fa" stroke="#6b4fa0" stroke-width="2"/>
+      <text x="1130" y="215" text-anchor="middle" font-family="monospace" font-size="13" fill="#1a1815" font-weight="bold">Dense</text>
+      <text x="1130" y="238" text-anchor="middle" font-family="monospace" font-size="11" fill="#6b6660">128 · ReLU</text>
+      <text x="1130" y="261" text-anchor="middle" font-family="monospace" font-size="11" fill="#6b4fa0">Dropout 50%</text>
+      <text x="1130" y="286" text-anchor="middle" font-family="monospace" font-size="10" fill="#6b4fa0">401.536 params</text>
+      <!-- Arrow -->
+      <line x1="1205" y1="240" x2="1245" y2="240" stroke="#b5341e" stroke-width="2" marker-end="url(#arrowhead)"/>
+      <!-- Dense 10 -->
+      <rect x="1250" y="180" width="140" height="120" rx="8" fill="#fef8e8" stroke="#c4880b" stroke-width="2"/>
+      <text x="1320" y="225" text-anchor="middle" font-family="monospace" font-size="13" fill="#1a1815" font-weight="bold">Dense 10</text>
+      <text x="1320" y="248" text-anchor="middle" font-family="monospace" font-size="11" fill="#6b6660">Softmax</text>
+      <text x="1320" y="272" text-anchor="middle" font-family="monospace" font-size="10" fill="#c4880b">P(0)…P(9)</text>
+      <!-- Arrow -->
+      <line x1="1395" y1="240" x2="1435" y2="240" stroke="#b5341e" stroke-width="2" marker-end="url(#arrowhead)"/>
+      <!-- Output -->
+      <rect x="1440" y="195" width="180" height="90" rx="8" fill="#1a1815" stroke="none"/>
+      <text x="1530" y="235" text-anchor="middle" font-family="monospace" font-size="14" fill="#fbfaf7" font-weight="bold">argmax → "3"</text>
+      <text x="1530" y="260" text-anchor="middle" font-family="monospace" font-size="11" fill="#b5341e">conf: 97%</text>
+      <!-- Legend -->
+      <rect x="20" y="400" width="16" height="16" rx="3" fill="#fef2ef" stroke="#b5341e" stroke-width="1.5"/>
+      <text x="44" y="413" font-family="monospace" font-size="12" fill="#6b6660">Convolution</text>
+      <rect x="180" y="400" width="16" height="16" rx="3" fill="#f0f7f4" stroke="#2d8a5e" stroke-width="1.5"/>
+      <text x="204" y="413" font-family="monospace" font-size="12" fill="#6b6660">Pooling</text>
+      <rect x="310" y="400" width="16" height="16" rx="3" fill="#f3f0fa" stroke="#6b4fa0" stroke-width="1.5"/>
+      <text x="334" y="413" font-family="monospace" font-size="12" fill="#6b6660">Dense + Dropout</text>
+      <rect x="510" y="400" width="16" height="16" rx="3" fill="#fef8e8" stroke="#c4880b" stroke-width="1.5"/>
+      <text x="534" y="413" font-family="monospace" font-size="12" fill="#6b6660">Output (Softmax)</text>
+    </svg>
+  </div>
+  <div class="slide-num">13 / 24</div>
+  <div class="slide-foot"><span>III · Kiến trúc CNN</span><span>Input → Conv → Pool → Dense → Softmax</span></div>
+</section>
+
+<!-- 11c — Cầu nối Trực giác → Công thức -->
+<section class="slide" data-screen-label="11c Trực giác ↔ Công thức">
+  <div class="kicker">Trụ cột 03 · Cầu nối hai chiều</div>
+  <h2 class="title">Mỗi trực giác dẫn đến <em>một công thức</em>.<br>Mỗi công thức phục vụ <em>một quan sát</em>.</h2>
+  <table class="data" style="margin-top: 8px; font-size: 19px;">
+    <thead>
+      <tr><th style="width:28%;">Trực giác con người</th><th style="width:32%;">Công thức toán</th><th style="width:40%;">Tại sao công thức này?</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>"Pixel chỉ liên quan láng giềng"</td><td>Kernel 3×3 tích chập</td><td>Giới hạn vùng nhìn: 9 pixel thay vì 784.</td></tr>
+      <tr><td>"Cùng cạnh hữu ích ở mọi nơi"</td><td>Weight sharing — 1 K cho mọi (i,j)</td><td>Giảm tham số từ 614.656 xuống 9.</td></tr>
+      <tr><td>"Có hay không &gt; ở đâu"</td><td>Max Pooling 2×2</td><td>Dù dịch 1px, max vẫn bắt được → bất biến cục bộ.</td></tr>
+      <tr><td>"Cạnh → góc → hình"</td><td>Xếp chồng Conv layers</td><td>Lớp 2 học tổ hợp lớp 1; lớp 3 học tổ hợp lớp 2.</td></tr>
+      <tr><td>"Phải phi tuyến"</td><td>ReLU = max(0, x)</td><td>100 lớp tuyến tính = 1 lớp. ReLU bẻ cong không gian.</td></tr>
+      <tr><td>"Đầu ra là xác suất"</td><td>Softmax: e^z_k / Σe^z_j</td><td>Ép thành phân phối hợp lệ → diễn giải confidence.</td></tr>
+      <tr><td>"Phạt mạnh khi tự tin sai"</td><td>Cross-Entropy: −log(ŷ)</td><td>−log(0,01) = 4,6 phạt gấp 6,7× so với −log(0,5).</td></tr>
+    </tbody>
+  </table>
+  <p class="note" style="margin-top: 20px;">Đọc ngược: thấy kernel 3×3 → hỏi "tại sao không 28×28?" → vì locality. Thấy Dropout → hỏi "tại sao tắt neuron?" → vì chống overfitting. <strong style="color:var(--accent);">Mỗi công thức đều có một "tại sao" từ trực giác.</strong></p>
+  <div class="slide-num">14 / 24</div>
+  <div class="slide-foot"><span>III · Cầu nối Trực giác ↔ Công thức</span><span>Bảng ánh xạ hai chiều</span></div>
 </section>
 
 <!-- 12 — DIVIDER IV -->
 <section class="slide divider" data-screen-label="12 Phần IV">
   <div class="kicker">Trụ cột 04 · Toán học hóa &amp; Ràng buộc</div>
   <h2>Đông cứng trực giác<br>thành <em>công thức</em>.</h2>
-  <p class="lede">Mỗi ràng buộc của bài toán được mã hóa bởi đúng một thành phần toán học cụ thể.</p>
-  <div class="slide-num">12 / 18</div>
-  <div class="slide-foot"><span>Phần IV · Formalization</span><span>Cái “Công thức”</span></div>
+  <p class=”lede”>Mỗi ràng buộc của bài toán được mã hóa bởi đúng một thành phần toán học cụ thể.</p>
+  <div class=”slide-num”>15 / 24</div>
+  <div class=”slide-foot”><span>Phần IV · Formalization</span><span>Cái “Công thức”</span></div>
 </section>
 
 <!-- 13 — Convolution + ReLU + Pooling + Softmax -->
@@ -609,7 +774,7 @@ table.data tbody tr:last-child td { border-bottom: none; }
       </div>
     </div>
   </div>
-  <div class="slide-num">13 / 18</div>
+  <div class="slide-num">16 / 24</div>
   <div class="slide-foot"><span>IV.1 · Bốn phép toán cốt lõi</span><span>Cài cắm ràng buộc qua công thức</span></div>
 </section>
 
@@ -644,8 +809,44 @@ table.data tbody tr:last-child td { border-bottom: none; }
       </ul>
     </div>
   </div>
-  <div class="slide-num">14 / 18</div>
+  <div class="slide-num">17 / 24</div>
   <div class="slide-foot"><span>IV.2 · Tham số &amp; tối ưu</span><span>Cross-Entropy + Adam</span></div>
+</section>
+
+<!-- 14b — Kết quả huấn luyện -->
+<section class="slide" data-screen-label="14b Kết quả huấn luyện">
+  <div class="kicker">Kết quả thực nghiệm · 10 epoch</div>
+  <h2 class="title">Accuracy <em>99,12%</em> — chỉ 88 mẫu sai trên 10.000.</h2>
+  <div class="cols-2" style="margin-top: 8px;">
+    <div class="fig-item" style="display:flex;flex-direction:column;align-items:center;justify-content:center;">
+      <img src="figures/training_history.png" alt="Biểu đồ Accuracy và Loss qua các epoch" class="slide-fig" style="max-height:380px;width:auto;">
+      <p class="fig-caption">Accuracy &amp; Loss qua 10 epoch</p>
+    </div>
+    <div style="display:flex;flex-direction:column;justify-content:space-between;">
+      <table class="data" style="font-size:18px;">
+        <thead><tr><th>Epoch</th><th class="num">Train Acc</th><th class="num">Val Acc</th><th class="num">Loss</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td class="num">93,52%</td><td class="num">98,10%</td><td class="num">0,2145</td></tr>
+          <tr><td>3</td><td class="num">98,32%</td><td class="num">98,90%</td><td class="num">0,0541</td></tr>
+          <tr><td>5</td><td class="num">98,78%</td><td class="num">99,12%</td><td class="num">0,0398</td></tr>
+          <tr><td>7</td><td class="num">99,01%</td><td class="num">99,22%</td><td class="num">0,0318</td></tr>
+          <tr><td>10</td><td class="num">99,24%</td><td class="num">99,30%</td><td class="num">0,0248</td></tr>
+        </tbody>
+      </table>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0;border-top:2px solid var(--fg);margin-top:24px;">
+        <div style="padding:24px 20px;border-right:1px solid var(--border);">
+          <div style="font-family:var(--font-display);font-size:56px;line-height:1;color:var(--accent);letter-spacing:-0.02em;">99,12%</div>
+          <div style="font-family:var(--font-mono);font-size:13px;letter-spacing:0.16em;color:var(--muted);text-transform:uppercase;margin-top:10px;">Test accuracy</div>
+        </div>
+        <div style="padding:24px 20px;">
+          <div style="font-family:var(--font-display);font-size:56px;line-height:1;color:var(--accent);letter-spacing:-0.02em;">88</div>
+          <div style="font-family:var(--font-mono);font-size:13px;letter-spacing:0.16em;color:var(--muted);text-transform:uppercase;margin-top:10px;">Mẫu sai / 10K</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-num">18 / 24</div>
+  <div class="slide-foot"><span>Kết quả huấn luyện</span><span>Google Colab · Tesla T4</span></div>
 </section>
 
 <!-- 15 — DIVIDER V + nội dung loss vs metric -->
@@ -668,8 +869,45 @@ table.data tbody tr:last-child td { border-bottom: none; }
       <p class="note">Cộng được mục tiêu phụ mà không phải thiết kế lại toàn bộ → đây là vẻ đẹp của hàm mất mát dạng cộng.</p>
     </div>
   </div>
-  <div class="slide-num">15 / 18</div>
+  <div class="slide-num">19 / 24</div>
   <div class="slide-foot"><span>V · Lệch pha Toán &amp; Thực tế</span><span>Loss vs. Metric</span></div>
+</section>
+
+<!-- 15b — Ví dụ lệch pha cụ thể -->
+<section class="slide" data-screen-label="15b Ví dụ lệch pha">
+  <div class="kicker">Trụ cột 05 · Ví dụ cụ thể</div>
+  <h2 class="title">Metric <em>tốt trên giấy</em>, ứng dụng <em>vẫn thất bại</em>.</h2>
+  <div class="cols-2" style="margin-top: 8px;">
+    <div>
+      <p class="eyebrow">Loss giảm nhưng Accuracy đứng yên</p>
+      <table class="data" style="font-size:19px;">
+        <thead><tr><th>Epoch</th><th class="num">CE Loss</th><th class="num">Accuracy</th><th class="num">Δ Loss</th></tr></thead>
+        <tbody>
+          <tr><td>8</td><td class="num">0,0289</td><td class="num">99,11%</td><td class="num">—</td></tr>
+          <tr><td>9</td><td class="num">0,0267</td><td class="num">99,11%</td><td class="num">−7,6%</td></tr>
+        </tbody>
+      </table>
+      <p class="body" style="font-size:19px; margin-top:14px;">Loss giảm vì mô hình tăng confidence cho 9.911 mẫu <em>đã đúng</em> (92% → 97%), nhưng 89 mẫu sai vẫn sai. Cross-Entropy "thưởng" tự tin hơn dù accuracy không đổi.</p>
+      <div class="rule" style="margin: 18px 0;"></div>
+      <p class="eyebrow">Bài học</p>
+      <p class="body" style="font-size:19px;">Luôn vẽ <strong>cả Loss lẫn Metric</strong> trên cùng biểu đồ. Loss giảm ≠ mô hình tốt hơn.</p>
+    </div>
+    <div>
+      <p class="eyebrow">Metric tốt, ứng dụng thất bại</p>
+      <table class="data" style="font-size:18px;">
+        <thead><tr><th>Tình huống</th><th>Metric</th><th>Hậu quả thực tế</th></tr></thead>
+        <tbody>
+          <tr><td>Ngân hàng</td><td>99,1%</td><td>89 lỗi/10K giao dịch. "1M" → "7M" = thiệt hại 6 triệu/lần. <strong style="color:var(--accent);">Từ chối triển khai.</strong></td></tr>
+          <tr><td>Bưu chính</td><td>F1 = 99%</td><td>0,3% × 1M kiện/ngày = 3.000 kiện giao nhầm TP. Chi phí: 150 triệu đ/ngày.</td></tr>
+          <tr><td>App điện thoại</td><td>98,5%</td><td>Ảnh nghiêng 30° → sai nhưng confidence 95%. Người dùng mất niềm tin → uninstall.</td></tr>
+        </tbody>
+      </table>
+      <div class="rule" style="margin: 18px 0;"></div>
+      <p class="note"><strong style="color:var(--accent);">Metric đo trung bình</strong> — ứng dụng quan tâm <strong style="color:var(--accent);">worst-case</strong> và <strong style="color:var(--accent);">chi phí không đều</strong> giữa các lớp.</p>
+    </div>
+  </div>
+  <div class="slide-num">20 / 24</div>
+  <div class="slide-foot"><span>V · Ví dụ lệch pha cụ thể</span><span>Loss vs. Metric vs. Ứng dụng</span></div>
 </section>
 
 <!-- 16 — Trở ngại đã/đang -->
@@ -706,8 +944,26 @@ table.data tbody tr:last-child td { border-bottom: none; }
       </table>
     </div>
   </div>
-  <div class="slide-num">16 / 18</div>
+  <div class="slide-num">21 / 24</div>
   <div class="slide-foot"><span>VI · Rào cản hiện tại</span><span>Đã vá / Còn lại</span></div>
+</section>
+
+<!-- 16b — Confusion Matrix + Misclassified -->
+<section class="slide" data-screen-label="16b Phân tích lỗi">
+  <div class="kicker">Phân tích lỗi · Confusion Matrix</div>
+  <h2 class="title">Nhầm lẫn phổ biến: <em>9↔4</em>, <em>3↔8</em>, <em>7↔2</em>.</h2>
+  <div class="fig-split" style="margin-top: 12px;">
+    <div class="fig-item">
+      <img src="figures/confusion_matrix.png" alt="Confusion Matrix 10×10" class="slide-fig" style="max-height:500px;">
+      <p class="fig-caption">Confusion Matrix · 10.000 mẫu test</p>
+    </div>
+    <div class="fig-item">
+      <img src="figures/misclassified_samples.png" alt="Các mẫu bị phân loại sai" class="slide-fig" style="max-height:500px;">
+      <p class="fig-caption">Mẫu bị phân loại sai — nét viết mơ hồ</p>
+    </div>
+  </div>
+  <div class="slide-num">22 / 24</div>
+  <div class="slide-foot"><span>VI · Phân tích lỗi chi tiết</span><span>88 mẫu sai / 10.000</span></div>
 </section>
 
 <!-- 17 — Phân công 4 thành viên -->
@@ -722,17 +978,17 @@ table.data tbody tr:last-child td { border-bottom: none; }
     </div>
     <div class="col">
       <h4>Thành viên 02</h4>
-      <p><strong>—</strong></p>
+      <p><strong>Phạm Đăng Khôi · N22DCCN044</strong></p>
       <p class="muted" style="margin-top:8px;">Trụ cột III + IV. Trực giác CNN; toán hóa convolution, ReLU, pooling, softmax, loss, Adam.</p>
     </div>
     <div class="col">
       <h4>Thành viên 03</h4>
-      <p><strong>—</strong></p>
+      <p><strong>Nguyễn Thanh Khai · N21DCCN041</strong></p>
       <p class="muted" style="margin-top:8px;">Trụ cột V. Phân tích Loss vs. Metric, regularization; thực nghiệm Cross-Entropy + Adam.</p>
     </div>
     <div class="col">
       <h4>Thành viên 04</h4>
-      <p><strong>—</strong></p>
+      <p><strong>Nguyễn Khắc Trung Kiên · N22DCCN045</strong></p>
       <p class="muted" style="margin-top:8px;">Trụ cột VI. Rào cản: distribution shift, adversarial, interpretability; hướng phát triển.</p>
     </div>
   </div>
@@ -745,7 +1001,7 @@ table.data tbody tr:last-child td { border-bottom: none; }
     <li><strong>Vision Transformer / kiến trúc lai</strong> — ViT, Swin, ConvNeXt.</li>
     <li><strong>Explainable &amp; Robust AI</strong> — Grad-CAM, LIME, adversarial training, certified robustness.</li>
   </ul>
-  <div class="slide-num">17 / 18</div>
+  <div class="slide-num">23 / 24</div>
   <div class="slide-foot"><span>Phân công &amp; Hướng phát triển</span><span>Đồ án CNN/MNIST</span></div>
 </section>
 
@@ -775,7 +1031,7 @@ table.data tbody tr:last-child td { border-bottom: none; }
     <div class="meta-item"><h5>Giảng viên</h5><p>—</p></div>
     <div class="meta-item"><h5>Năm học</h5><p>2025 — 2026</p></div>
   </div>
-  <div class="slide-num">18 / 18</div>
+  <div class="slide-num">24 / 24</div>
   <div class="slide-foot"><span>Cảm ơn</span><span>Q &amp; A</span></div>
 </section>
   </div>
